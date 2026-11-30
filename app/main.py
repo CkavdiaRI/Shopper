@@ -27,14 +27,11 @@ async def lifespan(app: FastAPI):
         await conn.run_sync(Base.metadata.create_all)
 
     # one client for each service
-    auth_http = httpx.AsyncClient(base_url=settings.auth_service_url, timeout=httpx.Timeout(3.0, connect=0.5))
     groq_http = httpx.AsyncClient(base_url=settings.groq_url, timeout=httpx.Timeout(4.0, connect=1.0))
-    app.state.auth = AuthClient(auth_http)
     app.state.ai = AiService(groq_http, settings.groq_api_key, settings.groq_url)
 
     yield
 
-    await auth_http.aclose()
     await groq_http.aclose()
     await engine.dispose()
 
